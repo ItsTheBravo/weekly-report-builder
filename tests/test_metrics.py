@@ -7,7 +7,8 @@ import pandas as pd
 
 from wrb.data import generate
 from wrb.deck import build_deck
-from wrb.metrics import apply_filters, like_for_like, tier, tiered
+from wrb.display import trend_table
+from wrb.metrics import apply_filters, headline_kpis, like_for_like, tier, tiered
 
 
 def test_generator_is_deterministic():
@@ -46,3 +47,19 @@ def test_deck_builds():
     sub = apply_filters(generate(), categories=["Soft Drinks"])
     data = build_deck(sub)
     assert data[:2] == b"PK" and len(data) > 10_000
+
+def test_trend_table_shows_thousands_separators_and_one_decimal_growth():
+    t = tiered(generate())
+    html = trend_table(t).to_html()
+    top = t.iloc[0]
+    assert top["cur"] >= 1000  # the leading product sells thousands, so a separator must appear
+    assert f"{top['cur']:,.0f}" in html and f"{top['growth_pct']:+.1f}%" in html
+    assert list(trend_table(t).data.columns) == ["product", "current", "prior year", "weeks", "growth %", "tier"]
+
+def test_the_app_runs_end_to_end_on_the_synthetic_data():
+    from streamlit.testing.v1 import AppTest
+
+    app = AppTest.from_file(str(Path(__file__).parent.parent / "app.py"), default_timeout=180).run()
+    assert not app.exception
+    assert app.title[0].value == "Weekly Report Builder"
+    assert app.metric[0].value == f"{headline_kpis(generate())['sales_52w']:,.0f}"

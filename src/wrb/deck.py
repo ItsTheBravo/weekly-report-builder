@@ -12,6 +12,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import pandas as pd
+from matplotlib.ticker import FuncFormatter
 from pptx import Presentation
 from pptx.util import Inches, Pt
 
@@ -26,6 +27,7 @@ def _chart_png(df: pd.DataFrame, product: str, growth: float, measure: str) -> b
     ax.plot(s["week_start"], s[measure], linewidth=1.6)
     ax.set_title(f"{product}  ({growth:+.1f}% like-for-like)", fontsize=10)
     ax.set_ylabel(measure.title())
+    ax.yaxis.set_major_formatter(FuncFormatter(lambda value, _pos: f"{value:,.0f}"))
     ax.grid(alpha=0.25)
     fig.autofmt_xdate()
     fig.tight_layout()

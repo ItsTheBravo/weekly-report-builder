@@ -9,6 +9,7 @@ import streamlit as st
 
 from wrb.data import generate
 from wrb.deck import build_deck
+from wrb.display import trend_table
 from wrb.metrics import apply_filters, headline_kpis, tiered, weekly_series
 
 st.set_page_config(page_title="Weekly Report Builder", layout="wide")
@@ -45,7 +46,7 @@ c[3].metric("Products", k["products"])
 
 t = tiered(view, measure)
 st.subheader("Product trends")
-st.dataframe(t.rename(columns={"cur": "current", "prior": "prior year", "growth_pct": "growth %"}), use_container_width=True)
+st.dataframe(trend_table(t), use_container_width=True, hide_index=True)
 for name in t["product"].head(30):
     s = weekly_series(view, name, measure)
     st.plotly_chart(px.line(s, x="week_start", y=measure, title=name), use_container_width=True)
